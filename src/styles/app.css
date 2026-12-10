@@ -1,0 +1,57 @@
+/*
+ * App-only styles. Everything visual comes from theme.css (MyCodeBud's
+ * Machined Hive tokens); this file only adds what the platform keeps inside
+ * its own components.
+ */
+
+@layer components {
+  .data-table {
+    width: 100%;
+    font-size: 13.5px;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .data-table thead th {
+    color: var(--carbon-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--carbon-border);
+    white-space: nowrap;
+    background: var(--carbon-surface);
+  }
+  .data-table thead th:first-child,
+  .data-table tbody td:first-child {
+    padding-left: 20px;
+  }
+  .data-table thead th:last-child,
+  .data-table tbody td:last-child {
+    padding-right: 20px;
+  }
+  .data-table tbody td {
+    padding: 12px;
+    border-top: 1px solid var(--carbon-border);
+    vertical-align: middle;
+  }
+  .data-table tbody tr:first-child td {
+    border-top: 0;
+  }
+  .data-table tbody tr.is-clickable {
+    cursor: pointer;
+  }
+  .data-table tbody tr.is-clickable:hover td {
+    background: color-mix(in oklch, var(--carbon-border) 45%, transparent);
+  }
+}
+
+.resume-text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

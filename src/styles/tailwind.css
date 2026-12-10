@@ -1,0 +1,24 @@
+@import 'tailwindcss' source(none);
+@source '../**/*.{js,ts,jsx,tsx}';
+
+@import 'tw-animate-css';
+
+/*
+ * Colour never animates. Hover state changes land instantly - the Next Up
+ * panel's behaviour, applied app-wide. `transition-colors` is gone from the
+ * markup entirely; `transition-all` was replaced by `transition-shape`, which
+ * is `all` minus every colour-bearing property, so layout/transform/opacity
+ * motion survives while fills, text and borders snap.
+ *
+ * This is a per-repo divergence from the shared theme layer, so it lives here
+ * rather than in theme.css (Amendment B §B4).
+ */
+@utility transition-shape {
+    transition-property:
+        transform, translate, scale, rotate, opacity, box-shadow, filter,
+        backdrop-filter, width, height, max-width, max-height, margin, padding,
+        top, right, bottom, left, gap, border-width, outline-offset,
+        stroke-dashoffset;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+}

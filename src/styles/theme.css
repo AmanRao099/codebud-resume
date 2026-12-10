@@ -1,0 +1,863 @@
+/*
+ * Copied from codebud-platform/src/styles/theme.css (Machined Hive tokens,
+ * type scale, focus ring, loaders, comb wave). Keep in step with MyCodeBud:
+ * re-copy the same line ranges rather than editing tokens here.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ═══════════════════════════════════════════════════════════════════════
+ * MACHINED HIVE — token layer (WS-1)                       SHARED FILE
+ * ═══════════════════════════════════════════════════════════════════════
+ * This file is authored ONCE and copied BYTE-IDENTICAL into both
+ * codebud-platform and codebud-web. Do NOT edit it per-repo. If a genuine
+ * divergence is ever needed, it belongs in the consuming stylesheet,
+ * never here. (Amendment B §B4.)
+ *
+ * The app renders with <html class="dark"> permanently; tokens are defined
+ * once at :root. Palette is authored NATIVELY IN OKLCH (Amendment B §B1/§B2)
+ * — fixed hue, monotonic chroma. sRGB hexes in comments are reference only.
+ *
+ * Foreground rule (Amendment D §D1): text on ANY saturated fill — brass,
+ * signal, patina, ember, steel — is always --carbon-canvas, never bone.
+ *
+ * Fill-separation rule (Amendment D §D5): adjacent carbon fills differ by
+ * ~1.05:1 and are NOT perceptible as fills. No boundary may rely on a fill
+ * step — every edge comes from a border, a spacing change, or a type change.
+ * ═══════════════════════════════════════════════════════════════════════
+ */
+
+:root {
+    --font-size: 16px;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+
+    /* ─────────────────────────────────────────────────────────────────
+     * Carbon — surfaces & text (fixed hue 75, monotonic chroma) — §B1
+     * ───────────────────────────────────────────────────────────────── */
+    --carbon-canvas:    oklch(14.6% 0.006 75);  /* page background        ≈ #0C0A08 */
+    --carbon-comb:      oklch(17.5% 0.006 75);  /* honeycomb cell fill    ≈ #12100E — tunable (Amdt A; Item A → Moderate, +2.9 step); never surface-coupled */
+    /* Honeycomb gutter — the brass line between cells, and the one dial that
+       decides how loud the ambient comb reads. Deliberately brass rather than a
+       carbon step: the comb is the signature, not a neutral texture. Kept as
+       rgba, not a brass token, because only the gutter is ever this transparent
+       and a token would invite reuse at solid alpha somewhere it does not
+       belong. L1 runs quieter than L0 because it stacks over a painted header
+       zone rather than the bare canvas. */
+    --carbon-comb-edge:    rgba(242,183,5,0.22); /* L0 ambient plate gutter */
+    --carbon-comb-edge-l1: rgba(242,183,5,0.10); /* L1 feature-band gutter  */
+    /* Comb wave — the brass the travelling ring paints the gutter with. This
+       is the ONE dial for how loud the wave is; the base gutter above stays
+       untouched so the resting plate is unchanged. Alpha, not lightness: the
+       wave is additive light over the existing gutter, so pushing the colour
+       brighter than the plate's own brass makes it read as a seam rather than
+       a glow. */
+    --comb-wave-brass: rgba(242,183,5,0.72);
+    --carbon-surface:   oklch(18.2% 0.007 75);  /* cards, panels          ≈ #14120F */
+    --carbon-elevated:  oklch(21.0% 0.009 75);  /* modals, popovers       ≈ #1B1814 */
+    --carbon-input:     oklch(24.1% 0.011 75);  /* inputs, wells          ≈ #231F1A */
+    --carbon-border:    oklch(28.8% 0.013 75);  /* default hairline       ≈ #2F2A24 */
+    --carbon-border-hi: oklch(34.3% 0.016 75);  /* hover / focus border   ≈ #3E3830 */
+    --carbon-tertiary:  oklch(51.8% 0.021 75);  /* disabled, placeholder  ≈ #70675B — NEVER a *-foreground (§D3) */
+    --carbon-secondary: oklch(70.3% 0.023 75);  /* secondary text         ≈ #A89E90 */
+    --carbon-bone:      oklch(97.0% 0.004 75);  /* primary text           ≈ #F7F5F2 */
+
+    /* ─────────────────────────────────────────────────────────────────
+     * Brass — primary. Chroma peaks at 400/500; never exceed 0.166
+     * (clips outside sRGB). — §B2
+     * ───────────────────────────────────────────────────────────────── */
+    --brass-100: oklch(95.6% 0.053 92);
+    --brass-200: oklch(90.9% 0.104 91);
+    --brass-300: oklch(86.4% 0.144 89);   /* hover  */
+    --brass-400: oklch(83.4% 0.165 88);   /* focus ring */
+    --brass-500: oklch(81.1% 0.166 85);   /* PRIMARY ≈ #F2B705 */
+    --brass-600: oklch(72.3% 0.148 84);   /* pressed */
+    --brass-700: oklch(60.8% 0.124 84);
+    --brass-900: oklch(29.8% 0.059 87);
+
+    /* ─────────────────────────────────────────────────────────────────
+     * Honey hover — the brass the LIQUID HOVER layer paints with.
+     *
+     * Split off the ramp above on purpose. Everywhere else brass is a
+     * detail — a 1px border, an icon, a small button — but the hover
+     * pool floods an entire card at full opacity, and at the ramp's peak
+     * chroma (0.166, the sRGB ceiling) a grid of cards reads as neon
+     * every time the pointer crosses one. This group is the dial for
+     * that, so the pool can be calmed without desaturating the buttons,
+     * focus rings and charts that legitimately want full brass.
+     *
+     * ONLY CHROMA MOVES. Lightness is held at exactly the ramp step each
+     * token replaces, because §D1 flips the hovered subtree to
+     * --carbon-canvas and that text's contrast rides on lightness alone.
+     * Measured: carbon on the pool is 10.87:1 at full chroma and 10.94:1
+     * here — unchanged. Drop a lightness and that guarantee goes with it.
+     *
+     * --honey-vibrance is the single dial: 1 restores the old neon, 0
+     * is a neutral tan. Retune this, not the tokens under it.
+     * ───────────────────────────────────────────────────────────────── */
+    --honey-vibrance: 0.57;
+    --honey-pool:      oklch(81.1% calc(0.166 * var(--honey-vibrance)) 85);  /* was brass-500 ≈ #DDBD78 */
+    --honey-pool-hot:  oklch(86.4% calc(0.144 * var(--honey-vibrance)) 89);  /* was brass-300 ≈ #E8D094 */
+    --honey-pool-deep: oklch(72.3% calc(0.148 * var(--honey-vibrance)) 84);  /* was brass-600 ≈ #BFA167 */
+    --honey-pool-lift: oklch(83.4% calc(0.165 * var(--honey-vibrance)) 88);  /* was brass-400 ≈ #E2C680 */
+    --honey-pool-pale: oklch(90.9% calc(0.104 * var(--honey-vibrance)) 91);  /* was brass-200 ≈ #F0E0B5 */
+    /* Rim glows are rgba at low alpha, so they carry the channels rather
+       than a colour: rgb(var(--honey-rim) / <alpha>). Matches --honey-pool-hot. */
+    --honey-rim: 232 208 148;
+
+    /* Patina — secondary material (verdigris). student role / success — §B2 */
+    --patina-300: oklch(78.1% 0.091 184);
+    --patina-500: oklch(63.4% 0.100 182);
+    --patina-700: oklch(48.2% 0.076 182);
+
+    /* Semantics — §B2 */
+    --signal-400: oklch(67% 0.175 28);     /* error TEXT only (§D20a) — 5.07:1 worst on carbon-input; signal-500 fails as text on elevated/input */
+    --signal-500: oklch(61.7% 0.188 28);   /* danger fill/border + --destructive */
+    --ember-500:  oklch(69.3% 0.161 51);   /* warning */
+    --steel-500:  oklch(65.9% 0.141 269);  /* info    */
+
+    /* ─────────────────────────────────────────────────────────────────
+     * shadcn semantic layer — mapped onto the palette above.
+     * Rulings: Amendment B §B2, Amendment D §D1–D4.
+     * ───────────────────────────────────────────────────────────────── */
+    --background: var(--carbon-canvas);
+    --foreground: var(--carbon-bone);
+    --card: var(--carbon-surface);
+    --card-foreground: var(--carbon-bone);
+    --popover: var(--carbon-elevated);
+    --popover-foreground: var(--carbon-bone);
+
+    --primary: var(--brass-500);
+    --primary-foreground: var(--carbon-canvas);        /* §D1 text-on-saturated-fill */
+
+    --secondary: var(--carbon-input);                  /* §6 secondary button fill */
+    --secondary-foreground: var(--carbon-bone);
+
+    --muted: var(--carbon-input);                      /* §D3 */
+    --muted-foreground: var(--carbon-secondary);       /* §D3 — NEVER tertiary */
+
+    --accent: var(--carbon-border);                    /* §D2 hover lightens on dark */
+    --accent-foreground: var(--carbon-bone);
+
+    --destructive: var(--signal-500);
+    --destructive-foreground: var(--carbon-canvas);    /* §D1 (4.91:1 vs 3.69:1 for bone) */
+
+    --border: var(--carbon-border);
+    --input: var(--carbon-border);                     /* shadcn --input = control BORDER */
+    --input-background: var(--carbon-input);           /* the fill */
+    --ring: var(--brass-400);                          /* focus ring */
+
+    /* Charts — data-viz order §1.5 */
+    --chart-1: var(--brass-500);
+    --chart-2: var(--patina-500);
+    --chart-3: var(--steel-500);
+    --chart-4: var(--ember-500);
+    --chart-5: var(--carbon-tertiary);
+
+    /* Sidebar — chrome, shares the page canvas; separated by a hairline (§D4) */
+    --sidebar: var(--carbon-canvas);
+    --sidebar-foreground: var(--carbon-bone);
+    --sidebar-primary: var(--brass-500);
+    --sidebar-primary-foreground: var(--carbon-canvas);
+    --sidebar-accent: var(--carbon-border);            /* follows --accent (§D4) */
+    --sidebar-accent-foreground: var(--carbon-bone);
+    --sidebar-border: var(--carbon-border);
+    --sidebar-ring: var(--brass-400);
+
+    /* ─────────────────────────────────────────────────────────────────
+     * Shape — radii (§3). Cards default xl (20); app shell 2xl (28).
+     * ───────────────────────────────────────────────────────────────── */
+    --radius: 0.875rem;        /* 14px, lg — shadcn base reference */
+
+    /* ─────────────────────────────────────────────────────────────────
+     * Elevation on dark (§3, Item B1): a 1px light top-edge highlight is
+     * what the eye reads as "raised" on carbon-canvas — a dark drop-shadow
+     * can't lift a card off near-black. The ambient shadow only grounds;
+     * it is support, not the separation mechanism.
+     * ───────────────────────────────────────────────────────────────── */
+    --elev-1: inset 0 1px 0 rgba(247, 245, 242, .05), 0 1px 2px rgba(0, 0, 0, .4);
+    --elev-2: inset 0 1px 0 rgba(247, 245, 242, .07), 0 2px 10px -3px rgba(0, 0, 0, .5);
+    --elev-3: inset 0 1px 0 rgba(247, 245, 242, .09), 0 10px 30px -10px rgba(0, 0, 0, .6);
+    --glow-brass: 0 0 0 1px rgba(242, 183, 5, .22), 0 10px 32px -12px rgba(242, 183, 5, .28);
+
+    /* ─────────────────────────────────────────────────────────────────
+     * Motion — shared by CSS and `motion` so they can't drift (§B3 / §3).
+     * ───────────────────────────────────────────────────────────────── */
+    --dur-fast: 120ms;
+    --dur-base: 200ms;
+    --dur-slow: 380ms;
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+    --ease-spring: cubic-bezier(.32, .72, 0, 1);
+
+    /* BRIDGE (WS-3) — legacy motion tokens consumed by 31 unmigrated files;
+       reconciled/removed when WS-3 classifies each animation. */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --duration-instant: 100ms;
+    --duration-fast: 150ms;
+    --duration-normal: 300ms;
+    --duration-slow: 500ms;
+
+    /* ─────────────────────────────────────────────────────────────────
+     * BRIDGE (remove in WS-8) — surface-* scale. 156 live platform refs.
+     * Mapped onto carbon by nearest OKLCH lightness (Amendment B §B5;
+     * comb reserved per §D/Q3). Collapses 7 steps → 5 carbon values;
+     * harmless, the old steps were never perceptible as fills (§D5a).
+     * ───────────────────────────────────────────────────────────────── */
+    --surface-0: var(--carbon-canvas);   /* BRIDGE — remove in WS-8 */
+    --surface-1: var(--carbon-surface);  /* BRIDGE — remove in WS-8 */
+    --surface-2: var(--carbon-surface);  /* BRIDGE — remove in WS-8 */
+    --surface-3: var(--carbon-elevated); /* BRIDGE — remove in WS-8 */
+    --surface-4: var(--carbon-input);    /* BRIDGE — remove in WS-8 */
+    --surface-5: var(--carbon-input);    /* BRIDGE — remove in WS-8 */
+    --surface-6: var(--carbon-border);   /* BRIDGE — remove in WS-8 */
+}
+
+@theme inline {
+    /* Self-hosted faces (WS-2) via next/font/local — hashed families exposed
+       as CSS vars, set on <html> by fontVariables. @theme inline preserves the
+       var() reference so utilities resolve at runtime. No CDN; CSP-clean. */
+    --font-display: var(--font-cabinet), ui-sans-serif, system-ui, sans-serif;
+    --font-sans: var(--font-switzer), ui-sans-serif, system-ui, sans-serif;
+    --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    /* ── Palette utilities (bg-carbon-*, text-brass-*, border-*, …) ── */
+    --color-carbon-canvas: var(--carbon-canvas);
+    --color-carbon-comb: var(--carbon-comb);
+    --color-carbon-surface: var(--carbon-surface);
+    --color-carbon-elevated: var(--carbon-elevated);
+    --color-carbon-input: var(--carbon-input);
+    --color-carbon-border: var(--carbon-border);
+    --color-carbon-border-hi: var(--carbon-border-hi);
+    --color-carbon-tertiary: var(--carbon-tertiary);
+    --color-carbon-secondary: var(--carbon-secondary);
+    --color-carbon-bone: var(--carbon-bone);
+
+    --color-brass-100: var(--brass-100);
+    --color-brass-200: var(--brass-200);
+    --color-brass-300: var(--brass-300);
+    --color-brass-400: var(--brass-400);
+    --color-brass-500: var(--brass-500);
+    --color-brass-600: var(--brass-600);
+    --color-brass-700: var(--brass-700);
+    --color-brass-900: var(--brass-900);
+
+    --color-patina-300: var(--patina-300);
+    --color-patina-500: var(--patina-500);
+    --color-patina-700: var(--patina-700);
+
+    --color-signal-400: var(--signal-400);
+    --color-signal-500: var(--signal-500);
+    --color-ember-500: var(--ember-500);
+    --color-steel-500: var(--steel-500);
+
+    /* ── shadcn semantic utilities ── */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-input-background: var(--input-background);
+    --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+
+    /* BRIDGE (WS-8) — surface-* utilities */
+    --color-surface-0: var(--surface-0);
+    --color-surface-1: var(--surface-1);
+    --color-surface-2: var(--surface-2);
+    --color-surface-3: var(--surface-3);
+    --color-surface-4: var(--surface-4);
+    --color-surface-5: var(--surface-5);
+    --color-surface-6: var(--surface-6);
+
+    /* ── Radii (§3): sm 6 · md 10 · lg 14 · xl 20 · 2xl 28 ── */
+    --radius-sm: 0.375rem;  /* 6px  */
+    --radius-md: 0.625rem;  /* 10px */
+    --radius-lg: 0.875rem;  /* 14px */
+    --radius-xl: 1.25rem;   /* 20px — card default */
+    --radius-2xl: 1.75rem;  /* 28px — app shell */
+
+    /* ── Elevation utilities (shadow-elev-*, shadow-glow-brass) ── */
+    --shadow-elev-1: var(--elev-1);
+    --shadow-elev-2: var(--elev-2);
+    --shadow-elev-3: var(--elev-3);
+    --shadow-glow-brass: var(--glow-brass);
+
+    /* Easing is consumed via var(--ease-out) / var(--ease-spring) directly
+       (raw tokens in :root). Not registered here — doing so would shadow
+       Tailwind's built-in `ease-out` utility across the codebase. */
+
+    /* Type scale (partial; full scale is WS-2) */
+    --text-3xl: 2rem;
+    --text-3xl--line-height: 1.2;
+    --text-5xl: 3rem;
+    --text-5xl--line-height: 1.1;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    /* WS-7 (§4): the canvas colour lives on <html>, NOT <body>. The ambient
+       honeycomb field sits at z-index:-1 inside <body>; an opaque body
+       background paints over it and the field disappears. html's background
+       propagates to the page canvas, so the field renders above the canvas and
+       below all in-flow content — satisfying "the field never sits above
+       content" without wrapping the tree in a positioned container. */
+    html {
+        font-size: var(--font-size);
+        scroll-behavior: auto;
+        background-color: var(--background);
+    }
+
+    body {
+        @apply text-foreground font-sans;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* §D9 — headings default to the display face, FAMILY ONLY. Size, weight,
+       and tracking arrive together via the §2 scale utilities at WS-8. With
+       Tailwind preflight (headings inherit size), a heading missing its
+       utility renders display-face-at-body-size — visibly wrong, so the
+       omission is catchable in review (WS-9 gate greps for it). Do NOT add
+       size/weight/tracking here: display tracking on an 18px heading is far
+       too tight. */
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-display);
+    }
+
+    label {
+        font-size: var(--text-sm);
+        font-weight: var(--font-weight-medium);
+        line-height: 1.5;
+    }
+}
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+
+    /* BRIDGE (remove in WS-8) — Metallic Black card treatment. Superseded
+       by border+glow elevation; still referenced by unmigrated surfaces. */
+    .surface-metallic {
+        background-image: linear-gradient(180deg, oklch(1 0 0 / 4%), transparent 40%);
+        box-shadow:
+            inset 0 1px 0 oklch(1 0 0 / 6%),
+            0 1px 2px oklch(0 0 0 / 40%);
+    }
+
+    /* BRIDGE (remove in WS-8) — restyled in WS-2 typography. */
+    .section-label {
+        font-size: var(--text-xs);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--carbon-secondary);
+        font-weight: var(--font-weight-medium);
+    }
+
+    .numeric {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* BRIDGE (WS-3 classifies; remove in WS-8) — scroll fade-in. */
+    .fade-in {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
+    }
+
+    .fade-in-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /*
+     * Scrollbars.
+     *
+     * The previous policy hid them everywhere, and its own note recorded the
+     * cost: "a scrollbar is an affordance as well as a decoration. Without it
+     * there is no cue that a region scrolls and no indication of how far
+     * through it you are". UI-008 is that cost being paid — an enrolled course
+     * is one long page of lesson content, and with no bar it reads as an
+     * infinite scroll with no sense of position or length.
+     *
+     * The page itself now keeps a real, styled, draggable scrollbar. Inner
+     * regions stay bare by default: a nested bar on every filter rail and
+     * dropdown is the clutter the old rule was avoiding, and those regions are
+     * short enough not to need one. A long inner region opts back in with
+     * `.mh-scroll`, and a region that must never show one keeps
+     * `.mh-no-scrollbar`.
+     */
+    *,
+    *::before,
+    *::after {
+        scrollbar-width: none;            /* Firefox */
+        -ms-overflow-style: none;         /* legacy Edge */
+    }
+
+    /* Chromium / WebKit. `display: none` on the scrollbar pseudo-element is
+       what actually removes the bar and reclaims its gutter. */
+    *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    /* The document scroller, back on. `html`/`body` beat the universal rule on
+       specificity, so this needs no !important — but it does need to restore
+       `display`, which is the property that actually removed the bar above. */
+    html,
+    body {
+        scrollbar-width: thin;                                 /* Firefox */
+        scrollbar-color: var(--carbon-border-hi) transparent;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+        display: block;
+        width: 10px;
+        height: 10px;
+    }
+    html::-webkit-scrollbar-track,
+    body::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    html::-webkit-scrollbar-thumb,
+    body::-webkit-scrollbar-thumb {
+        background: var(--carbon-border-hi);
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+    }
+    html::-webkit-scrollbar-thumb:hover,
+    body::-webkit-scrollbar-thumb:hover {
+        background: var(--carbon-tertiary);
+        background-clip: content-box;
+    }
+
+    .mh-no-scrollbar {
+        scrollbar-width: none;            /* Firefox */
+        -ms-overflow-style: none;         /* legacy Edge */
+    }
+    .mh-no-scrollbar::-webkit-scrollbar {
+        display: none;                    /* Chromium / WebKit */
+    }
+
+    .mh-scroll {
+        scrollbar-width: thin;                                 /* Firefox */
+        scrollbar-color: var(--carbon-border) transparent;
+    }
+    .mh-scroll::-webkit-scrollbar {
+        /* `display` is the one the universal rule set; width/height alone left
+           the bar hidden, which is why .mh-scroll had become a no-op. */
+        display: block;
+        width: 8px;
+        height: 8px;
+    }
+    .mh-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .mh-scroll::-webkit-scrollbar-thumb {
+        background: var(--carbon-border);
+        border-radius: 9999px;
+    }
+    .mh-scroll::-webkit-scrollbar-thumb:hover {
+        background: var(--carbon-border-hi);
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+ * Type scale (§2). display/heading = Cabinet; body = Switzer; label/data
+ * = JetBrains Mono. Sizes in rem (16px base). Applied per-surface in WS-8.
+ * ───────────────────────────────────────────────────────────────────── */
+@layer utilities {
+    .text-display-xl { font-family: var(--font-display); font-size: 3.75rem;    line-height: 3.875rem; letter-spacing: -0.03em;  font-weight: 800; }
+    .text-display-lg { font-family: var(--font-display); font-size: 2.75rem;    line-height: 3rem;     letter-spacing: -0.025em; font-weight: 700; }
+    .text-heading-lg { font-family: var(--font-display); font-size: 1.875rem;   line-height: 2.25rem;  letter-spacing: -0.02em;  font-weight: 700; }
+    .text-heading-md { font-family: var(--font-display); font-size: 1.375rem;   line-height: 1.75rem;  letter-spacing: -0.015em; font-weight: 500; }
+    .text-heading-sm { font-family: var(--font-sans);    font-size: 1.125rem;   line-height: 1.625rem; letter-spacing: -0.01em;  font-weight: 600; }
+    .text-body-lg    { font-family: var(--font-sans);    font-size: 1.0625rem;  line-height: 1.75rem;  letter-spacing: 0;        font-weight: 400; }
+    .text-body       { font-family: var(--font-sans);    font-size: 0.9375rem;  line-height: 1.5rem;   letter-spacing: 0;        font-weight: 400; }
+    .text-body-sm    { font-family: var(--font-sans);    font-size: 0.84375rem; line-height: 1.25rem;  letter-spacing: 0;        font-weight: 400; }
+    .text-label      { font-family: var(--font-mono);    font-size: 0.75rem;    line-height: 1rem;     letter-spacing: 0.08em;   font-weight: 500; text-transform: uppercase; }
+    .text-data       { font-family: var(--font-mono);    font-size: 0.8125rem;  line-height: 1.125rem; letter-spacing: 0.01em;   font-weight: 400; }
+
+    /* Measure guides (§2): body ≤ 68ch, headings ≤ 22ch */
+    .measure-body    { max-width: 68ch; }
+    .measure-heading { max-width: 22ch; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+ * Focus ring (§D19a). Offset-ring utilities are one of the six genericness
+ * tells in §B0 — a detached halo reads as a stock Tailwind default. The inset
+ * canvas line does that utility's actual job (separating the brass from the
+ * control's own fill) without the halo. Banned everywhere; WS-9 greps for it.
+ * ───────────────────────────────────────────────────────────────────── */
+.mh-focus:focus-visible {
+    outline: none;
+    box-shadow:
+        inset 0 0 0 1px var(--carbon-canvas),
+        0 0 0 2px var(--brass-400);
+}
+
+/* §6 Button loading — three pulsing hex dots. The label stays in the DOM at
+   opacity 0 so the button's width never changes when loading starts. */
+.mh-hexdot {
+    width: 6px;
+    height: 7px;
+    background: currentColor;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    animation: mh-hexpulse 1.05s var(--ease-out) infinite;
+}
+
+.mh-hexdot:nth-child(2) {
+    animation-delay: 0.14s;
+}
+
+.mh-hexdot:nth-child(3) {
+    animation-delay: 0.28s;
+}
+
+@keyframes mh-hexpulse {
+
+    0%,
+    80%,
+    100% {
+        opacity: 0.25;
+        transform: scale(0.85);
+    }
+
+    40% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mh-hexdot {
+        animation: none;
+        opacity: 0.6;
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+ * Loading system (WS-7): route bar §5.2, skeleton sweep §5.3.
+ * Dimensions are reserved by the caller's classes on mount (§D17a); only
+ * the fill and sweep below are delayed by the §D17 rule, so a skeleton
+ * appearing never shifts layout.
+ * ───────────────────────────────────────────────────────────────────── */
+.mh-skeleton {
+    border-radius: var(--radius-md);
+    background: transparent;
+}
+
+.mh-skeleton[data-visible] {
+    position: relative;
+    overflow: hidden;
+    background: var(--carbon-elevated);
+}
+
+.mh-skeleton[data-visible]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(242, 183, 5, 0.05), transparent);
+    animation: mh-sweep 1.4s linear infinite;
+}
+
+@keyframes mh-sweep {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+.mh-routebar {
+    animation: mh-routebar 1.1s var(--ease-out) infinite;
+}
+
+@keyframes mh-routebar {
+    0% {
+        transform: translateX(-100%);
+        width: 40%;
+    }
+
+    50% {
+        width: 60%;
+    }
+
+    100% {
+        transform: translateX(350%);
+        width: 40%;
+    }
+}
+
+/* §5.3 — static fill under reduced motion; the bar stays visible rather than
+   being animated off-screen by the global reduced-motion guard below. */
+@media (prefers-reduced-motion: reduce) {
+    .mh-skeleton[data-visible]::after {
+        animation: none;
+    }
+
+    .mh-routebar {
+        animation: none;
+        width: 100%;
+        transform: none;
+    }
+}
+
+/* BRIDGE (remove in WS-7) — Metallic Black loading keyframes; the boot
+   system is rebuilt in WS-7. */
+@keyframes logo-pulse {
+
+    0%,
+    100% {
+        opacity: 0.5;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+}
+
+@keyframes logo-breathe {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes loading-dot {
+
+    0%,
+    80%,
+    100% {
+        opacity: 0.2;
+        transform: scale(0.8);
+    }
+
+    40% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+@keyframes loading-progress {
+    0% {
+        transform: translateX(-100%);
+        width: 40%;
+    }
+
+    50% {
+        width: 60%;
+    }
+
+    100% {
+        transform: translateX(350%);
+        width: 40%;
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+ * Hive loader (§5.4) — the full-surface wait state.
+ *
+ * Where the button spinner is three hex dots and a route change is the 2px
+ * brass bar, a page that has nothing to show yet gets this: the comb fills
+ * cell by cell while a bee works the cluster. Same flat-top geometry as the
+ * ambient HoneycombField, so a loading page reads as the same material as the
+ * page that replaces it.
+ *
+ * MOTION BUDGET — the honeycomb is ambient and never moves (§A2); this is not
+ * ambient. It exists only while a request is in flight and is unmounted the
+ * moment content arrives, which is what earns it motion at all. It is the one
+ * animated comb in the system: do not lift these keyframes onto a background.
+ *
+ * REDUCED MOTION — the global reduce block collapses every animation to a
+ * single 0.01ms pass, so each element here must be legible at its *base* CSS
+ * value, not mid-keyframe. Cells rest at 0.5 opacity and the bee parks over
+ * the cluster, which is why neither uses animation-fill-mode: forwards.
+ * ───────────────────────────────────────────────────────────────────── */
+.hive-cell {
+    /* The resting value, and what reduced motion leaves on screen. */
+    opacity: 0.5;
+    animation: hive-fill 1.9s var(--ease-in-out) infinite;
+    transform-origin: center;
+}
+
+/* Ripple order: centre first, then the ring clockwise from the top. Written as
+   delays rather than six rules with different durations so every cell shares
+   one period and the pattern repeats cleanly instead of drifting. */
+.hive-cell:nth-child(1) { animation-delay: 0s; }
+.hive-cell:nth-child(2) { animation-delay: 0.13s; }
+.hive-cell:nth-child(3) { animation-delay: 0.26s; }
+.hive-cell:nth-child(4) { animation-delay: 0.39s; }
+.hive-cell:nth-child(5) { animation-delay: 0.52s; }
+.hive-cell:nth-child(6) { animation-delay: 0.65s; }
+.hive-cell:nth-child(7) { animation-delay: 0.78s; }
+
+@keyframes hive-fill {
+    0%, 62%, 100% {
+        opacity: 0.16;
+    }
+    26% {
+        opacity: 1;
+    }
+}
+
+/* The bee orbits the cluster. Eight waypoints around an ellipse, each carrying
+   the tangent angle so the bee banks into its turns instead of sliding round
+   facing one way. The art is drawn nose-right, so rotation 90deg = flying down
+   the screen. */
+.hive-bee {
+    animation: hive-orbit 3.6s var(--ease-in-out) infinite;
+    transform: translate(0px, -42px) rotate(0deg);
+}
+
+@keyframes hive-orbit {
+    0%   { transform: translate(52px, 0px)       rotate(90deg); }
+    12.5%{ transform: translate(36.8px, 29.7px)  rotate(141.1deg); }
+    25%  { transform: translate(0px, 42px)       rotate(180deg); }
+    37.5%{ transform: translate(-36.8px, 29.7px) rotate(218.9deg); }
+    50%  { transform: translate(-52px, 0px)      rotate(270deg); }
+    62.5%{ transform: translate(-36.8px, -29.7px) rotate(321.1deg); }
+    75%  { transform: translate(0px, -42px)      rotate(360deg); }
+    87.5%{ transform: translate(36.8px, -29.7px) rotate(398.9deg); }
+    100% { transform: translate(52px, 0px)       rotate(450deg); }
+}
+
+/* Wings beat far faster than the flight path — that speed difference is most
+   of what sells it as a bee rather than a dot on a track. `alternate` gives the
+   up-down beat from one keyframe pair. */
+.hive-wing {
+    animation: hive-wing 0.13s var(--ease-in-out) infinite alternate;
+    transform-origin: 0 0;
+}
+
+@keyframes hive-wing {
+    from { transform: scaleY(1); }
+    to   { transform: scaleY(0.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* The global reduce block already stops these; this states the resting
+       frame explicitly so the loader is composed rather than merely frozen. */
+    .hive-bee {
+        transform: translate(0px, -42px) rotate(0deg);
+    }
+
+    .hive-cell {
+        opacity: 0.5;
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+ * Comb wave — the ONE animated thing on the ambient plate.
+ *
+ * §A2 says the honeycomb never moves, and the plate still doesn't: this is a
+ * separate overlay that only ever brightens the GUTTER, in a ring that travels
+ * from beyond the corners inward to the centre and repeats. The cells, their
+ * fill and the plate's geometry are untouched, so what moves is light across
+ * the outlines rather than the comb itself — which is what gives the flat
+ * tiling its sense of depth.
+ *
+ * HOW IT MOVES. On canvas, per cell, in HoneycombWave — not with a CSS mask.
+ * Two CSS approaches were tried and both compute correctly while never
+ * repainting in Chrome: an interpolated registered custom property inside
+ * mask-image, and an animated mask-size. Either way the ring rendered once and
+ * sat still. More fundamentally a mask can only light cells that already sit
+ * in fixed positions; moving them needs the cells drawn individually.
+ *
+ * COST. One compositor layer, one masked element, and a deliberately slow
+ * 9s loop. `contain: strict` keeps its repaints from touching anything else.
+ * Nothing here reflows and nothing above it repaints.
+ *
+ * OPT-OUT. Honours `prefers-reduced-motion` (unlike the honey layer, which is
+ * a deliberate documented exception) and the same `data-honey="off"` switch,
+ * so one control turns off all of the product's ambient motion. When it is
+ * off the layer is hidden outright rather than frozen mid-sweep, which would
+ * leave a bright arc parked across the page.
+ * ───────────────────────────────────────────────────────────────────── */
+
+/*
+ * The wave canvas. Sits above the static plate inside the same fixed
+ * container, so it inherits the plate's edge masks and is clipped identically.
+ *
+ * It paints opaquely — canvas colour, brass backing, then every cell — so the
+ * plate beneath is the resting comb and the fallback, never a second image
+ * showing through the displaced one.
+ */
+.comb-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/*
+ * MOTION PREFERENCE — same deliberate deviation the honey layer makes, and for
+ * the same reason. Gating this on `prefers-reduced-motion` looked like the
+ * careful choice and in practice switched the effect off for a large share of
+ * users: Windows' "animation effects" toggle drives that media query and is
+ * commonly off (it is off on the machine this was built on), so the wave was
+ * invisible to them with nothing to indicate why.
+ *
+ * The opt-out is the product's own switch, exactly as for the honey layer: set
+ * `data-honey="off"` on <html> and all ambient motion stops together. Hiding
+ * the canvas reveals the static plate underneath, so the comb is still there —
+ * it simply stops moving.
+ */
+html[data-honey="off"] .comb-canvas {
+    display: none;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
