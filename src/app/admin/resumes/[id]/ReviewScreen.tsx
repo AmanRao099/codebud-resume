@@ -9,6 +9,7 @@ import {
 import { CaptionList } from "@/components/Captions";
 import { HiveLoaderScreen } from "@/components/HiveLoader";
 import { Notice } from "@/components/PageHeading";
+import { PdfViewer } from "@/components/PdfViewer";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import { ScoreRing } from "@/components/ScoreRing";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -171,7 +172,7 @@ export function ReviewScreen() {
             </div>
           </div>
           {view === "file" && r.kind === "pdf" ? (
-            <iframe key={r.id} src={`/api/files/${r.id}#view=FitH&navpanes=0`} title={`Resume of ${student?.name || "student"}`} className="w-full h-[78vh] bg-white" />
+            <PdfViewer key={r.id} src={`/api/files/${r.id}`} title={`Resume of ${student?.name || "student"}`} className="w-full h-[78vh]" />
           ) : (
             <div className="h-[78vh] overflow-y-auto mh-scroll px-5 py-4">
               {r.kind === "docx" && (
