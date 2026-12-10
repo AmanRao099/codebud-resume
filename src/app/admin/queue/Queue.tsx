@@ -3,15 +3,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
+import { AiBadge } from "@/components/AiBadge";
 import { Notice, PageHeading } from "@/components/PageHeading";
 import { scoreTone } from "@/components/ScoreRing";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { timeAgo, useApi } from "@/lib/client/api";
+import { api, timeAgo, useApi } from "@/lib/client/api";
 import { cn } from "@/lib/utils";
 import { REVIEW_LABELS, type ReviewStatus } from "@/lib/shared/types";
+import type { AiExperience } from "@/lib/analyser/types";
 
 interface Row {
   id: string;
@@ -25,6 +27,7 @@ interface Row {
   reviewed_at: string | null;
   skills: string[];
   skill_count: number;
+  ai_level: AiExperience["level"] | null;
   student: { id: string; name: string; email: string; college: string; branch: string; grad_year: number | null };
 }
 
@@ -47,7 +50,34 @@ export function Queue() {
     p.set("limit", String(LIMIT));
     return p.toString();
   }, [params]);
-  const { data, error, loading } = useApi<{ rows: Row[]; total: number; colleges: string[] }>(`/api/admin/resumes?${query}`);
+  const { data, error, loading, reload } = useApi<{ rows: Row[]; total: number; colleges: string[] }>(`/api/admin/resumes?${query}`);
+  const outdated = useApi<{ remaining: number }>("/api/admin/reanalyse-outdated");
+  const [upgrading, setUpgrading] = useState<{ done: number; failed: number } | null>(null);
+  const [upgradeError, setUpgradeError] = useState<string | null>(null);
+
+  // Resumes read by an older analyser lack the newer checks (the AI one).
+  // Re-analyse them in batches until none remain; reviews are kept.
+  async function upgradeAll() {
+    setUpgradeError(null);
+    let done = 0;
+    let failed = 0;
+    setUpgrading({ done, failed });
+    try {
+      for (let i = 0; i < 500; i++) {
+        const res = await api<{ done: number; failed: number; remaining: number }>("/api/admin/reanalyse-outdated", { method: "POST" });
+        done += res.done;
+        failed += res.failed;
+        setUpgrading({ done, failed });
+        outdated.setData({ remaining: res.remaining });
+        if (!res.remaining || (!res.done && !res.failed)) break;
+      }
+      void reload();
+    } catch (e) {
+      setUpgradeError((e as Error).message);
+    } finally {
+      setUpgrading(null);
+    }
+  }
 
   function update(changes: Record<string, string | null>) {
     const p = new URLSearchParams(params.toString());
@@ -126,6 +156,12 @@ export function Queue() {
           <option value="50-69">50-69</option>
           <option value="0-49">Below 50</option>
         </Select>
+        <Select value={params.get("ai") || ""} onChange={(e) => update({ ai: e.target.value })} className="w-48" aria-label="AI requirement">
+          <option value="">AI: any</option>
+          <option value="meets">AI requirement met</option>
+          <option value="not_met">AI requirement not met</option>
+          <option value="unchecked">AI not checked yet</option>
+        </Select>
         <Select value={params.get("sort") || "newest"} onChange={(e) => update({ sort: e.target.value })} className="w-44" aria-label="Sort">
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
@@ -134,6 +170,17 @@ export function Queue() {
         </Select>
       </div>
 
+      {(upgrading || !!outdated.data?.remaining) && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-ember-500/30 bg-ember-500/5 px-3.5 py-2.5 text-body-sm">
+          <span className="text-muted-foreground">
+            {upgrading
+              ? `Checking AI experience… ${upgrading.done} done, ${outdated.data?.remaining ?? 0} left.`
+              : `${outdated.data!.remaining} resume${outdated.data!.remaining === 1 ? " was" : "s were"} analysed before the AI experience check. Run it on them; reviews are kept.`}
+          </span>
+          <Button size="sm" variant="outline" onClick={upgradeAll} loading={!!upgrading}>Check AI experience</Button>
+        </div>
+      )}
+      {upgradeError && <div className="mb-4"><Notice tone="error">{upgradeError}</Notice></div>}
       {error && <div className="mb-4"><Notice tone="error">{error}</Notice></div>}
 
       <div className={cn("rounded-xl border bg-card shadow-elev-2 overflow-hidden", loading && "opacity-70")}>
@@ -144,6 +191,7 @@ export function Queue() {
                 <th>Student</th>
                 <th>College</th>
                 <th>Score</th>
+                <th>AI</th>
                 <th>Skills</th>
                 <th>Status</th>
                 <th>Uploaded</th>
@@ -164,6 +212,7 @@ export function Queue() {
                     <span className="numeric text-base font-semibold" style={{ color: scoreTone(r.final_score) }}>{r.final_score}</span>
                     {r.final_score !== r.score && <span className="numeric text-xs text-muted-foreground ml-1.5" title="Analyser score">({r.score})</span>}
                   </td>
+                  <td><AiBadge level={r.ai_level} /></td>
                   <td className="max-w-[260px]">
                     <div className="text-xs text-muted-foreground truncate">{r.skills.join(", ") || "—"}{r.skill_count > r.skills.length ? ` +${r.skill_count - r.skills.length}` : ""}</div>
                   </td>
@@ -176,7 +225,7 @@ export function Queue() {
               ))}
               {data && !data.rows.length && (
                 <tr>
-                  <td colSpan={6} className="text-center text-muted-foreground py-12">
+                  <td colSpan={7} className="text-center text-muted-foreground py-12">
                     {status === "pending" ? "Nothing waiting for review. Nice work." : "No resumes match these filters."}
                   </td>
                 </tr>

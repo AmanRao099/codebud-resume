@@ -10,6 +10,8 @@ import { readFileSync } from "fs";
 import path from "path";
 import { strToU8, zipSync } from "fflate";
 import { analyse, ResumeError } from "../src/lib/analyser";
+import { aiExperience } from "../src/lib/analyser/ai";
+import { parse } from "../src/lib/analyser/parse";
 
 const dir = path.join(__dirname, "fixtures");
 let failures = 0;
@@ -76,6 +78,25 @@ async function main() {
   check("docx: skills", ["Python", "SQL", "Power BI", "Excel", "Pandas"].every((s) => docx.parsed.skills.includes(s)), docx.parsed.skills);
   check("docx: education MCA 78%", docx.parsed.education[0]?.score === "78%", docx.parsed.education);
   check("docx: page count unknown", docx.parsed.page_count === null);
+
+  // AI experience: the shortlisting requirement.
+  check("ai: pdf meets through projects (scikit-learn model)", pdf.parsed.ai?.level === "project" && pdf.parsed.ai.meets, pdf.parsed.ai);
+  check("ai: pdf caption", pdf.captions.some((c) => c.key === "ai" && c.tone === "good"));
+  check("ai: docx has none", docx.parsed.ai?.level === "none" && !docx.parsed.ai.meets, docx.parsed.ai);
+  const aiOf = (lines: string[]) => parse(lines.join("\n")).ai!;
+  const work = aiOf(["Asha Rao", "Experience", "ML Intern, Acme Labs  Jun 2024 - Aug 2024", "- Fine-tuned a BERT model for ticket routing", "Skills", "Python, PyTorch"]);
+  check("ai: internship counts as work", work.level === "work" && work.meets && work.evidence[0].tier === "work", work);
+  check("ai: cased ML and BERT found", work.terms.includes("Machine Learning") && work.terms.includes("LLMs"), work.terms);
+  const skillsOnly = aiOf(["Asha Rao", "Skills", "Python, TensorFlow, Machine Learning", "Projects", "- Built a REST API for a library app"]);
+  check("ai: skills only does not meet", skillsOnly.level === "skills" && !skillsOnly.meets, skillsOnly);
+  const eduOnly = aiOf(["Asha Rao", "Summary", "Passionate about AI and ML.", "Education", "B.E. Artificial Intelligence and Data Science, 2025", "Projects", "- Built a payroll web app"]);
+  check("ai: summary and degree do not count", eduOnly.level === "none", eduOnly);
+  const falseFriends = aiOf(["Asha Rao", "Projects", "- Built an email client with a main inbox and a detailed html view", "- Managed a team of 5 with 200 ml of coffee"]);
+  check("ai: no false hits on 'email', 'main', 'html', lowercase 'ml'", falseFriends.level === "none", falseFriends);
+  const genai = aiOf(["Asha Rao", "Achievements", "- Won Smart India Hackathon with a RAG chatbot using LangChain"]);
+  check("ai: hackathon win counts as project", genai.level === "project" && genai.terms.includes("Generative AI"), genai);
+  const noHeadings = aiExperience(new Map(), ["Worked on deep learning at Acme"]);
+  check("ai: no headings caps at skills", noHeadings.level === "skills" && !noHeadings.meets, noHeadings);
 
   for (const [label, name, data] of [
     ["refuses .exe", "x.exe", new Uint8Array([77, 90, 0, 0, 0])],

@@ -14,6 +14,7 @@ const TONE: Record<CaptionTone, { Icon: typeof Info; cls: string }> = {
 
 export const AREA_LABELS: Record<CaptionArea, string> = {
   integrity: "Integrity",
+  ai: "AI experience (shortlist requirement)",
   readability: "Readability",
   contact: "Contact",
   sections: "Sections",
@@ -22,7 +23,7 @@ export const AREA_LABELS: Record<CaptionArea, string> = {
   impact: "Impact",
   format: "Format",
 };
-const AREA_ORDER: CaptionArea[] = ["integrity", "readability", "contact", "sections", "education", "skills", "impact", "format"];
+const AREA_ORDER: CaptionArea[] = ["integrity", "ai", "readability", "contact", "sections", "education", "skills", "impact", "format"];
 
 /**
  * Analyser captions grouped by area. With `checks` + `onCheck` each caption

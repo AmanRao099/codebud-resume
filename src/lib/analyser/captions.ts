@@ -94,6 +94,25 @@ export function buildCaptions(parsed: ParsedResume, textChars: number): Caption[
     text: q ? `${q} line${q === 1 ? "" : "s"} with measurable results (numbers, %, users).` : "No quantified results.",
   });
 
+  // AI experience (the shortlisting requirement). Reviewers only: it is a
+  // shortlisting decision, not advice on the resume.
+  if (parsed.ai) {
+    const ai = parsed.ai;
+    const where = (tier: string) => [...new Set(ai.evidence.filter((e) => e.tier === tier).map((e) => SECTION_LABELS[e.section] || "the resume"))].join(" and ");
+    if (ai.level === "work") {
+      add({ key: "ai", area: "ai", tone: "good", admin_only: true, text: `Meets the AI requirement: AI work found in ${where("work")} (${list(ai.terms, 5)}).` });
+    } else if (ai.level === "project") {
+      add({ key: "ai", area: "ai", tone: "good", admin_only: true, text: `Meets the AI requirement through projects: AI work found in ${where("project")} (${list(ai.terms, 5)}). No AI job or internship.` });
+    } else if (ai.level === "skills") {
+      add({ key: "ai", area: "ai", tone: "warn", admin_only: true, text: `AI only listed as a skill (${list(ai.terms, 5)}), with no AI project or experience shown. Does not meet the AI requirement.` });
+    } else {
+      add({ key: "ai", area: "ai", tone: "bad", admin_only: true, text: "No AI experience found. Does not meet the AI requirement." });
+    }
+    ai.evidence.filter((e) => e.tier !== "skills").slice(0, 3).forEach((e, i) => {
+      add({ key: `ai:ev:${i}`, area: "ai", tone: "info", admin_only: true, text: `${SECTION_LABELS[e.section] || "Resume"}: "${e.line}"` });
+    });
+  }
+
   // Format
   const wc = parsed.word_count;
   add({

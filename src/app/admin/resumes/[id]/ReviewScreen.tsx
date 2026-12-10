@@ -6,6 +6,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft, CheckCheck, CheckCircle2, Download, ExternalLink, FileText, History, PencilLine, RotateCw, Save, SkipForward, User, XCircle,
 } from "lucide-react";
+import { AiBadge } from "@/components/AiBadge";
 import { CaptionList } from "@/components/Captions";
 import { HiveLoaderScreen } from "@/components/HiveLoader";
 import { Notice } from "@/components/PageHeading";
@@ -138,6 +139,7 @@ export function ReviewScreen() {
             <p className="text-sm text-muted-foreground truncate">{[student?.college, student?.branch, student?.grad_year].filter(Boolean).join(" · ") || "—"}</p>
           </div>
           <StatusBadge status={r.review.status} className="ml-1" />
+          <AiBadge level={r.parsed.ai?.level} />
         </div>
         <div className="flex items-center gap-2">
           {!r.is_current && <span className="text-xs px-2 py-1 rounded-sm border border-ember-500/30 text-ember-500">Older version</span>}

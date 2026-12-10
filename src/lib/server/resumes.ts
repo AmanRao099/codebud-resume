@@ -22,7 +22,7 @@ import type { UserDoc } from "./auth";
  */
 
 /** Bump when the analyser changes in a way that alters results. */
-export const ANALYSER_VERSION = 1;
+export const ANALYSER_VERSION = 2; // 2: AI experience check
 const KEEP_VERSIONS = 3;
 const UPLOADS_PER_DAY = 10;
 
@@ -67,7 +67,8 @@ export function toView(doc: ResumeDoc, opts: { admin: boolean; withText?: boolea
     size: doc.size,
     uploaded_at: doc.uploaded_at.toISOString(),
     is_current: doc.is_current,
-    parsed: doc.parsed,
+    // The AI check is a shortlisting decision: reviewers only.
+    parsed: opts.admin ? doc.parsed : { ...doc.parsed, ai: undefined },
     ats: doc.ats,
     // Integrity captions name other accounts: reviewers only.
     captions: opts.admin ? doc.captions : doc.captions.filter((c) => !c.admin_only),

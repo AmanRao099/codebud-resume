@@ -9,6 +9,7 @@
  * score is a guide for the student, and the admin verifies each finding.
  */
 
+import { aiExperience } from "./ai";
 import type { EducationEntry, ParsedResume } from "./types";
 
 // ─── Patterns ─────────────────────────────────────────────────────────────────
@@ -368,5 +369,6 @@ export function parse(text: string, pageCount: number | null = null): ParsedResu
     action_verbs: [...verbsUsed].sort(),
     quantified_count: quantified,
     first_person_count: (text.match(FIRST_PERSON_RE) || []).length,
+    ai: aiExperience(sections, lines),
   };
 }

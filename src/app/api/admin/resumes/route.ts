@@ -22,6 +22,7 @@ export const GET = handle(async (req: Request) => {
     reviewed_at: r.review?.reviewed_at || null,
     skills: (r.parsed?.skills || []).slice(0, 6),
     skill_count: (r.parsed?.skills || []).length,
+    ai_level: r.parsed?.ai?.level ?? null,
     student: { id: String(r.student._id), name: r.student.name, email: r.student.email, college: r.student.college || "", branch: r.student.branch || "", grad_year: r.student.grad_year ?? null },
   }));
   return ok({ rows, total: res?.total?.[0]?.n || 0, colleges: await colleges() });

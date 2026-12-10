@@ -3,6 +3,8 @@ import { handle } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/auth";
 import { parseFilter, queuePipeline } from "@/lib/server/admin";
 import { REVIEW_LABELS, type ReviewStatus } from "@/lib/shared/types";
+import { AI_LEVEL_LABELS } from "@/lib/analyser/ai";
+import type { AiEvidence, AiExperience } from "@/lib/analyser/types";
 
 /** CSV of the queue under the same filters the reviewer is looking at. */
 export const GET = handle(async (req: Request) => {
@@ -18,12 +20,16 @@ export const GET = handle(async (req: Request) => {
     if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const header = ["Name", "Email", "Phone", "College", "Branch", "Graduation year", "ATS score", "Grade", "Final score", "Review status", "Reviewer", "Reviewed at", "Remarks", "Skills", "Resume email", "Resume phone", "LinkedIn", "GitHub", "Uploaded at"];
+  const header = ["Name", "Email", "Phone", "College", "Branch", "Graduation year", "ATS score", "Grade", "Final score", "AI requirement", "AI experience", "AI evidence", "Review status", "Reviewer", "Reviewed at", "Remarks", "Skills", "Resume email", "Resume phone", "LinkedIn", "GitHub", "Uploaded at"];
   const lines = [header.map(cell).join(",")];
   for (const r of rows) {
     lines.push([
       r.student.name, r.student.email, r.student.phone, r.student.college, r.student.branch, r.student.grad_year,
-      r.ats?.score, r.ats?.grade, r.final_score, REVIEW_LABELS[(r.review?.status || "pending") as ReviewStatus],
+      r.ats?.score, r.ats?.grade, r.final_score,
+      r.parsed?.ai ? (r.parsed.ai.meets ? "Met" : "Not met") : "Not checked",
+      r.parsed?.ai ? AI_LEVEL_LABELS[r.parsed.ai.level as AiExperience["level"]] : "",
+      (r.parsed?.ai?.evidence || []).filter((e: AiEvidence) => e.tier !== "skills").slice(0, 3).map((e: AiEvidence) => e.line).join(" | "),
+      REVIEW_LABELS[(r.review?.status || "pending") as ReviewStatus],
       r.review?.reviewer_name, r.review?.reviewed_at ? new Date(r.review.reviewed_at).toISOString() : "", r.review?.remarks,
       (r.parsed?.skills || []).join("; "), r.parsed?.email, r.parsed?.phone, r.parsed?.linkedin, r.parsed?.github,
       new Date(r.uploaded_at).toISOString(),

@@ -11,6 +11,8 @@ export interface QueueFilter {
   college?: string;
   min?: number;
   max?: number;
+  /** The AI shortlisting check: met, not met, or not yet run on that resume. */
+  ai?: "meets" | "not_met" | "unchecked";
   sort?: "newest" | "oldest" | "score_desc" | "score_asc";
   page?: number;
   limit?: number;
@@ -31,6 +33,9 @@ const SORTS: Record<NonNullable<QueueFilter["sort"]>, Document> = {
 export function queuePipeline(f: QueueFilter, opts: { page: boolean } = { page: true }): Document[] {
   const match: Document = { is_current: true };
   if (f.status && f.status !== "all") match["review.status"] = f.status;
+  if (f.ai === "meets") match["parsed.ai.meets"] = true;
+  else if (f.ai === "not_met") match["parsed.ai.meets"] = false;
+  else if (f.ai === "unchecked") match["parsed.ai"] = { $exists: false };
   const pipeline: Document[] = [
     { $match: match },
     { $addFields: { final_score: { $ifNull: ["$review.score_override", "$ats.score"] }, uid: { $toObjectId: "$user_id" } } },
@@ -73,12 +78,14 @@ export function parseFilter(url: URL): QueueFilter {
   const num = (k: string) => (p.get(k) === null || p.get(k) === "" ? undefined : Number(p.get(k)));
   const status = p.get("status");
   const sort = p.get("sort");
+  const ai = p.get("ai");
   return {
     status: (["pending", "verified", "needs_changes", "rejected", "all"].includes(status || "") ? status : "all") as QueueFilter["status"],
     q: (p.get("q") || "").slice(0, 80) || undefined,
     college: (p.get("college") || "").slice(0, 120) || undefined,
     min: num("min"),
     max: num("max"),
+    ai: (["meets", "not_met", "unchecked"].includes(ai || "") ? ai : undefined) as QueueFilter["ai"],
     sort: (["newest", "oldest", "score_desc", "score_asc"].includes(sort || "") ? sort : "newest") as QueueFilter["sort"],
     page: num("page"),
     limit: num("limit"),

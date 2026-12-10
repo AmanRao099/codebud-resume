@@ -32,6 +32,24 @@ export interface ParsedResume {
   action_verbs: string[];
   quantified_count: number;
   first_person_count: number;
+  /** The AI shortlisting check. Absent on resumes analysed before it existed. */
+  ai?: AiExperience;
+}
+
+export interface AiEvidence {
+  /** The section the line sits in, or "unsectioned" for a resume without headings. */
+  section: string;
+  tier: "work" | "project" | "skills";
+  line: string;
+  terms: string[];
+}
+
+export interface AiExperience {
+  level: "work" | "project" | "skills" | "none";
+  /** AI work or AI projects: the shortlisting requirement holds. */
+  meets: boolean;
+  terms: string[];
+  evidence: AiEvidence[];
 }
 
 export interface AtsComponent {
@@ -59,6 +77,7 @@ export type CaptionArea =
   | "education"
   | "impact"
   | "format"
+  | "ai"
   | "integrity";
 
 /**
